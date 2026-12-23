@@ -1,24 +1,149 @@
-import fs from 'node:fs/promises';import path from 'node:path';import sharp from 'sharp';import subsetFont from 'subset-font';import * as icons from 'simple-icons';
-const c=JSON.parse(await fs.readFile('profile/config.json','utf8'));let d=null;try{d=JSON.parse(await fs.readFile('profile/data/github.json','utf8'))}catch{}const sample=!d;
-const themes={light:['#FBF3EC','#EAD3CC','#1E0B0C','#7A5E5A',['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10']],dark:['#140A0B','#2E1A1C','#FBF3EC','#A98F8B',['#24100F','#5A0D12','#9A1218','#E1141A','#FF5A5E']]};const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;');
-await fs.mkdir('profile/cards',{recursive:true});let font='';try{const b=await subsetFont(await fs.readFile(path.join(process.env.WINDIR||'C:/Windows','Fonts','consola.ttf')),Array.from(new Set(JSON.stringify(c)+JSON.stringify(d||{}))).join(''),{targetFormat:'woff2'});font=b.toString('base64')}catch{}
-const logo=n=>{const k='si'+n.replace(/[^a-z0-9]/gi,'');return icons[k]};
-function make(w,h,t,body){const [bg,border,fg,muted]=themes[t];return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>${font?`@font-face{font-family:JM;src:url(data:font/woff2;base64,${font}) format('woff2')}text{font-family:JM,monospace}`:''}.card{fill:${bg};stroke:${border}}.fg{fill:${fg}}.muted{fill:${muted}}.sq{animation:pop 12s steps(1,end) infinite;animation-delay:calc(var(--i)*12ms)}@keyframes pop{0%,8%{opacity:0}20%,82%{opacity:1}90%,100%{opacity:0}}@media(prefers-reduced-motion:reduce){.sq{animation:none;opacity:1}}</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="10" class="card"/>${body}</svg>`}
-async function save(id,w,h,body){for(const t of ['light','dark'])await fs.writeFile(`profile/cards/${id}-${t}.svg`,make(w,h,t,body(t)))}
-const fallback={commits:0,prs:0,issues:0,stars:0,repos:0};const stats=d?.totals||fallback;const repos=c.projects;
-await save('header',1280,420,t=>`<text x="52" y="50" font-size="15" class="muted">DHIRAJ / PROFILE</text><text x="650" y="145" font-size="82" class="fg">${esc(c.name)}</text><text x="650" y="195" font-size="20" class="muted">${esc(c.role)}</text><text x="650" y="235" font-size="18" class="muted">${esc(c.location)}</text><text x="650" y="305" font-size="16" class="muted">backend systems · rust · distributed systems</text>`);
-try{const raw=await sharp(path.resolve(c.photo)).resize(40,40,{fit:'cover',position:'attention'}).removeAlpha().raw().toBuffer();for(const t of ['light','dark']){let p='';const pal=themes[t][4];for(let i=0;i<1600;i++){const lum=(raw[3*i]*.299+raw[3*i+1]*.587+raw[3*i+2]*.114)/255;const col=pal[Math.min(4,Math.floor((1-lum)*5))];p+=`<rect x="50" y="80" width="13" height="13" rx="3" fill="${col}"/>`.replace('x="50" y="80"',`x="${50+i%40*16}" y="${80+Math.floor(i/40)*16}"`)}const f=`profile/cards/header-${t}.svg`;await fs.writeFile(f,(await fs.readFile(f,'utf8')).replace('</svg>',p+'</svg>'))}}catch{}
-await save('about',1280,365,t=>`<text x="35" y="43" font-size="20" class="fg">$ git log --graph --oneline</text>${c.about.map((m,i)=>`<path d="M50 ${75+i*66}v66" stroke="${themes[t][1]}" stroke-width="3"/><circle cx="50" cy="78+i*66" r="6" fill="${themes[t][4][3]}"/><text x="70" y="84+i*66" font-size="12" class="muted">${Buffer.from(m).toString('hex').slice(0,7)} ${i===0?'(HEAD -&gt; main)':''}</text><text x="150" y="84+i*66" font-size="14" class="fg">${esc(m)}</text>`).join('')}`);
-await save('stack',1280,230,t=>`<text x="30" y="40" font-size="20" class="fg">STACK / 16</text>${c.stack.map((n,i)=>{const x=30+i%8*153,y=55+Math.floor(i/8)*80,ic=logo(n);return `<g class="sq" style="--i:${i}"><rect x="${x}" y="${y}" width="142" height="66" rx="5" fill="${themes[t][1]}"/>${ic?`<svg x="${x+10}" y="${y+18}" width="24" height="24" viewBox="0 0 0 24 24"><path fill="${themes[t][2]}" d="${ic.path}"/></svg>`:''}<text x="${x+42}" y="${y+39}" font-size="12" class="fg">${esc(n)}</text></g>`}).join('')}`);
-await save('stats',630,300,t=>`<text x="25" y="38" font-size="19" class="fg">GITHUB / COUNTS</text>${Object.entries(stats).slice(0,5).map(([n,v],i)=>{const h=v?Math.max(8,Math.log10(v+1)*45):8,x=42+i*115;return `<rect x="${x}" y="${242-h}" width="60" height="${h}" fill="${themes[t][4][2]}"/><text x="${x+30}" y="${230-h}" text-anchor="middle" font-size="14" class="fg">${v}</text><text x="${x+30}" y="270" text-anchor="middle" font-size="12" class="muted">${n}</text>`}).join('')}${sample?'<text x="500" y="24" font-size="11" class="muted">Sample data</text>':''}`);
-await save('languages',630,300,t=>{const langs=Object.entries(d?.languages||{}).slice(0,6),tot=langs.reduce((a,[,v])=>a+v,0)||1,p=themes[t][4];return `<text x="25" y="38" font-size="19" class="fg">LANGUAGES / SIZE</text>${Array.from({length:100},(_,i)=>`<rect x="25" y="55" width="16" height="16" fill="${p[Math.min(4,Math.floor(i/20))]}"/>`.replace('x="25" y="55"',`x="${25+i%10*22}" y="${55+Math.floor(i/10)*22}"`)).join('')}${langs.map(([n,v],i)=>`<rect x="270" y="${60+i*34}" width="10" height="10" fill="${p[4-i%5]}"/><text x="290" y="${70+i*34}" font-size="12" class="fg">${esc(n)} · ${Math.round(v/tot*100)}%</text>`).join('')}${sample?'<text x="500" y="24" font-size="11" class="muted">Sample data</text>':''}`});
-await save('streak',1280,250,t=>{const ds=d?.days||Array.from({length:364},()=>({contributionCount:0})),p=themes[t][4];return `<text x="28" y="38" font-size="19" class="fg">CONTRIBUTION YEAR</text>${ds.slice(-364).map((q,i)=>`<rect x="30" y="58" width="12" height="12" fill="${p[q.contributionCount?Math.min(4,Math.ceil(Math.log2(q.contributionCount+1))):0]}"/>`.replace('x="30" y="58"',`x="${30+i%52*15}" y="${58+Math.floor(i/52)*18}"`)).join('')}<text x="850" y="100" font-size="19" class="fg">${d?.calendar?.totalContributions||0} contributions</text><text x="850" y="145" font-size="16" class="muted">Current streak: ${d?.streak?.current||0} days</text><text x="850" y="180" font-size="16" class="muted">Longest streak: ${d?.streak?.longest||0} days</text>${sample?'<text x="1120" y="35" font-size="11" class="muted">Sample data</text>':''}`});
-await save('projects-heading',1280,100,t=>`<text x="32" y="60" font-size="24" class="fg">SELECTED PROJECTS / 04</text>`);
-for(let i=0;i<repos.length;i++){const r=repos[i];await save(`project-${i+1}`,630,250,t=>`<text x="24" y="42" font-size="20" class="fg">${esc(r.name)}</text><circle cx="32" cy="69" r="5" fill="${themes[t][4][3]}"/><text x="45" y="74" font-size="12" class="muted">${r.language}</text><text x="24" y="111" font-size="13" class="fg">${esc(r.description)}</text>${r.tags.map((tag,j)=>`<rect x="24+j*145" y="190" width="132" height="28" rx="4" fill="${themes[t][1]}"/><text x="34+j*145" y="209" font-size="11" class="fg">${esc(tag)}</text>`).join('')}`)}
-const links=Object.entries(c.links).filter(([k,v])=>v);for(let i=0;i<links.length;i++){const [name,url]=links[i];await save(`link-${name}`,300,90,t=>`<text x="24" y="55" font-size="18" class="fg">${esc(name.toUpperCase())}</text><text x="177" y="55" font-size="12" class="muted">↗</text>`)}
-await save('footer',1280,110,t=>`<text x="35" y="43" font-size="18" class="fg">$ git push origin main</text>${Array.from({length:48},(_,i)=>`<rect x="${35+i*24}" y="58" width="18" height="14" fill="${themes[t][4][Math.min(4,Math.floor(i/10))]}"/>`).join('')}<text x="35" y="96" font-size="14" class="muted">Everything up-to-date</text>`);
-const picture=(id,alt,width)=>`<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${id}-dark.svg"><img src="profile/cards/${id}-light.svg" alt="${alt}" width="${width}" style="max-width:100%;height:auto"></picture>`;
-let md=`# ${c.name}\n\n${picture('header','dhiraj — Computer Engineering student in Kathmandu',1280)}\n\n${picture('about','About dhiraj as a git log',1280)}\n\n${picture('stack','Technology stack',1280)}\n\n<div align="center">\n${picture('stats','GitHub statistics',630)} &nbsp; ${picture('languages','Programming language proportions',630)}\n</div>\n\n${picture('streak','Contribution calendar and streaks',1280)}\n\n${picture('projects-heading','Selected projects',1280)}\n\n`;
-for(let i=0;i<repos.length;i++)md+=`<a href="${repos[i].url}">${picture(`project-${i+1}`,`${repos[i].name}: ${repos[i].description}`,630)}</a>\n`;
-md+='\n';for(const [n,u] of links)md+=`<a href="${n==='email'?`mailto:${u}`:u}">${picture(`link-${n}`,`${n} link`,300)}</a> `;md+=`\n\n${picture('footer','git push status footer',1280)}\n`;
-await fs.writeFile('README.md',md);console.log(`Rendered ${await fs.readdir('profile/cards').then(a=>a.length)} themed cards.`);
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+import subsetFont from 'subset-font';
+import * as icons from 'simple-icons';
+
+const config = JSON.parse(await fs.readFile('profile/config.json', 'utf8'));
+let data = null;
+try { data = JSON.parse(await fs.readFile('profile/data/github.json', 'utf8')); } catch { /* generated by fetch.mjs */ }
+
+const themes = {
+  light: { bg: '#FBF3EC', border: '#EAD3CC', fg: '#1E0B0C', muted: '#7A5E5A', shades: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'] },
+  dark: { bg: '#140A0B', border: '#2E1A1C', fg: '#FBF3EC', muted: '#A98F8B', shades: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'] },
+};
+const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const icon = name => icons[`si${name.replace(/[^a-z0-9]/gi, '')}`];
+const mono = "'JetBrains Mono','Cascadia Mono','SFMono-Regular',Consolas,ProfileFallback,monospace";
+const cardsDir = 'profile/cards';
+await fs.mkdir(cardsDir, { recursive: true });
+
+let embeddedFont = '';
+try {
+  const fontPath = path.join(process.env.WINDIR || 'C:/Windows', 'Fonts', 'consola.ttf');
+  const glyphs = Array.from(new Set(JSON.stringify(config) + JSON.stringify(data ?? {}))).join('');
+  const font = await subsetFont(await fs.readFile(fontPath), glyphs, { targetFormat: 'woff2' });
+  embeddedFont = `@font-face{font-family:ProfileFallback;src:url(data:font/woff2;base64,${font.toString('base64')}) format('woff2');font-weight:100 900}`;
+} catch { /* GitHub's monospace fallback is used when the local font is unavailable. */ }
+
+function shell(width, height, theme, body) {
+  const t = themes[theme];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${embeddedFont}text{font-family:${mono};font-feature-settings:'ss02' 1}.fg{fill:${t.fg}}.muted{fill:${t.muted}}.label{fill:${t.muted};font-size:13px;letter-spacing:1.8px}.sq{animation:appear 8s steps(1,end) infinite;animation-delay:calc(var(--i)*32ms)}@keyframes appear{0%,4%{opacity:0}14%,84%{opacity:1}94%,100%{opacity:0}}@media(prefers-reduced-motion:reduce){.sq{animation:none;opacity:1}}</style><rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" fill="${t.bg}" stroke="${t.border}" stroke-width="2"/>${body}</svg>`;
+}
+async function save(id, width, height, draw) {
+  for (const theme of ['light', 'dark']) await fs.writeFile(`${cardsDir}/${id}-${theme}.svg`, shell(width, height, theme, draw(theme)));
+}
+function wrapped(text, x, y, maxChars, lineHeight, klass = 'fg', size = 16) {
+  const words = String(text).split(/\s+/); const lines = []; let line = '';
+  for (const word of words) { const next = line ? `${line} ${word}` : word; if (next.length > maxChars && line) { lines.push(line); line = word; } else line = next; }
+  if (line) lines.push(line);
+  return lines.map((lineText, i) => `<text x="${x}" y="${y + i * lineHeight}" class="${klass}" font-size="${size}">${esc(lineText)}</text>`).join('');
+}
+
+// Pixel portrait uses the EXIF-corrected photo and a tight upper-body crop.
+let portrait = '';
+try {
+  const pixels = await sharp(path.resolve(config.photo)).rotate().extract({ left: 2900, top: 1400, width: 3200, height: 3200 }).resize(24, 24, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+  for (let i = 0; i < 24 * 24; i++) {
+    const lum = (pixels[i * 3] * .299 + pixels[i * 3 + 1] * .587 + pixels[i * 3 + 2] * .114) / 255;
+    const shade = themes.light.shades[Math.min(4, Math.floor((1 - lum) * 5))];
+    portrait += `<rect x="${54 + (i % 24) * 11}" y="${70 + Math.floor(i / 24) * 11}" width="10" height="10" rx="1" fill="${shade}"/>`;
+  }
+} catch { /* Portrait stays empty if the optional photo is unavailable. */ }
+
+await save('header', 1280, 360, theme => {
+  const t = themes[theme];
+  return `<text x="40" y="42" class="label">PROFILE / 01</text><rect x="48" y="62" width="276" height="276" rx="12" fill="${t.border}"/>${portrait}<text x="370" y="156" class="fg" font-size="72" font-weight="700" letter-spacing="-3">${esc(config.name)}</text>${wrapped(config.role, 376, 204, 74, 25, 'muted', 18)}<text x="376" y="286" class="muted" font-size="16">${esc(config.location)}</text>`;
+});
+
+await save('about', 1280, 350, theme => {
+  const t = themes[theme];
+  const entries = config.about.map((message, i) => {
+    const y = 86 + i * 62;
+    return `<line x1="52" y1="${y - 4}" x2="52" y2="${y + 62}" stroke="${t.border}" stroke-width="3"/><rect x="46" y="${y - 10}" width="12" height="12" fill="${t.shades[3]}"/><text x="78" y="${y}" class="muted" font-size="13">${String(i + 1).padStart(2, '0')}/04</text>${wrapped(message, 162, y, 114, 19, 'fg', 15)}${i === 0 ? `<text x="1120" y="${y}" class="muted" font-size="12">HEAD</text>` : ''}`;
+  }).join('');
+  return `<text x="34" y="42" class="label">ABOUT / GIT LOG</text><text x="34" y="70" class="fg" font-size="17">$ git log --graph --oneline</text>${entries}`;
+});
+
+await save('stack', 1280, 238, theme => {
+  const t = themes[theme]; const gap = 12; const tileW = 140; const tileH = 68; const startX = 38;
+  const items = config.stack.map((name, i) => {
+    const x = startX + (i % 8) * (tileW + gap); const y = 76 + Math.floor(i / 8) * 82; const si = icon(name);
+    const labelX = si ? x + 46 : x + tileW / 2; const anchor = si ? 'start' : 'middle';
+    return `<g class="sq" style="--i:${i}"><rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="8" fill="${t.bg}" stroke="${t.border}" stroke-width="2"/>${si ? `<svg x="${x + 15}" y="${y + 22}" width="24" height="24" viewBox="0 0 24 24"><path d="${si.path}" fill="${t.fg}"/></svg>` : ''}<text x="${labelX}" y="${y + 41}" text-anchor="${anchor}" class="fg" font-size="${name.length > 12 ? 12 : 14}">${esc(name)}</text></g>`;
+  }).join('');
+  return `<text x="34" y="42" class="label">TOOLKIT / ${String(config.stack.length).padStart(2, '0')}</text>${items}`;
+});
+
+const statEntries = data?.totals ? Object.entries(data.totals).filter(([key]) => ['commits', 'prs', 'issues', 'stars', 'repos', 'followers'].includes(key)).slice(0, 6) : [];
+await save('stats', 630, 286, theme => {
+  const t = themes[theme]; const entries = statEntries.length ? statEntries : [['commits', null], ['prs', null], ['issues', null], ['stars', null], ['repos', null], ['followers', null]];
+  return `<text x="26" y="38" class="label">GITHUB / ACTIVITY</text><text x="26" y="69" class="muted" font-size="13">${data ? 'Public profile totals' : 'Stats populate after the workflow fetches GitHub data'}</text>${entries.map(([key, value], i) => { const col = i % 3; const row = Math.floor(i / 3); const x = 28 + col * 198; const y = 108 + row * 78; return `<text x="${x}" y="${y}" class="fg" font-size="28" font-weight="700">${value ?? '—'}</text><text x="${x}" y="${y + 23}" class="muted" font-size="12">${esc(key.toUpperCase())}</text><line x1="${x}" y1="${y + 38}" x2="${x + 165}" y2="${y + 38}" stroke="${t.border}"/>`; }).join('')}`;
+});
+const languageEntries = Object.entries(data?.languages ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+await save('languages', 630, 286, theme => {
+  const t = themes[theme]; const shades = t.shades;
+  const total = languageEntries.reduce((sum, [, amount]) => sum + amount, 0) || 1;
+  const mosaic = Array.from({ length: 120 }, (_, i) => {
+    const e = languageEntries[i % (languageEntries.length || 1)]; const amount = e ? e[1] / total : 0;
+    const level = languageEntries.length ? Math.min(4, Math.floor(amount * 5)) : 0;
+    return `<rect x="${28 + (i % 12) * 17}" y="${74 + Math.floor(i / 12) * 17}" width="12" height="12" rx="2" fill="${shades[level]}"/>`;
+  }).join('');
+  const legend = languageEntries.length ? languageEntries.map(([name, amount], i) => `<rect x="250" y="${84 + i * 34}" width="10" height="10" rx="2" fill="${shades[Math.min(4, 4 - i)]}"/><text x="270" y="${94 + i * 34}" class="fg" font-size="13">${esc(name)} · ${Math.round(amount / total * 100)}%</text>`).join('') : `<text x="250" y="105" class="muted" font-size="13">Language data populates after</text><text x="250" y="126" class="muted" font-size="13">the workflow fetches GitHub data.</text>`;
+  return `<text x="26" y="38" class="label">LANGUAGES / REPOSITORY SIZE</text>${mosaic}${legend}`;
+});
+
+const days = data?.days ?? [];
+const totalContributions = data?.calendar?.totalContributions;
+await save('streak', 1280, 260, theme => {
+  const t = themes[theme]; const rows = 7; const calendarDays = days.slice(-371);
+  const cells = Array.from({ length: calendarDays.length || 371 }, (_, i) => {
+    const count = calendarDays[i]?.contributionCount ?? null; const level = count === null ? 0 : count === 0 ? 0 : Math.min(4, Math.ceil(Math.log2(count + 1)));
+    return `<rect x="${42 + Math.floor(i / rows) * 17}" y="${86 + (i % rows) * 17}" width="12" height="12" rx="2" fill="${t.shades[level]}"/>`;
+  }).join('');
+  const stats = [['TOTAL CONTRIBUTIONS', totalContributions ?? '—'], ['CURRENT STREAK', `${data?.streak?.current ?? '—'} days`], ['LONGEST STREAK', `${data?.streak?.longest ?? '—'} days`]];
+  return `<text x="34" y="42" class="label">CONTRIBUTION ACTIVITY / 12 MONTHS</text><text x="42" y="72" class="muted" font-size="12">${calendarDays.length ? `${calendarDays[0].date} — ${calendarDays.at(-1).date}` : 'Calendar updates after GitHub fetch'}</text>${cells}${stats.map(([name, value], i) => `<text x="970" y="${102 + i * 54}" class="fg" font-size="22" font-weight="700">${esc(value)}</text><text x="970" y="${121 + i * 54}" class="muted" font-size="11" letter-spacing="1">${name}</text>`).join('')}<text x="42" y="230" class="muted" font-size="12">Less</text>${t.shades.map((shade, i) => `<rect x="83" y="218" width="12" height="12" rx="2" fill="${shade}"/>`.replace('x="83"', `x="${83 + i * 18}"`)).join('')}<text x="183" y="230" class="muted" font-size="12">More</text>`;
+});
+
+await save('projects-heading', 1280, 94, () => `<text x="34" y="42" class="label">SELECTED WORK / 04</text><text x="34" y="70" class="fg" font-size="18">Projects built through practice and curiosity</text>`);
+for (let i = 0; i < config.projects.length; i++) {
+  const project = config.projects[i];
+  await save(`project-${i + 1}`, 630, 270, theme => {
+    const t = themes[theme];
+    const tags = [project.language, ...project.tags.filter(tag => tag !== project.language)].slice(0, 3);
+    return `<text x="26" y="34" class="label">PROJECT / 0${i + 1}</text>${wrapped(project.name, 26, 70, 43, 25, 'fg', 17)}${wrapped(project.description, 26, 116, 66, 20, 'muted', 13)}${tags.map((tag, j) => { const x = 26 + j * 190; return `<rect x="${x}" y="222" width="174" height="28" rx="7" fill="${t.bg}" stroke="${t.border}"/><text x="${x + 87}" y="241" text-anchor="middle" class="fg" font-size="11">${esc(tag)}</text>`; }).join('')}`;
+  });
+}
+
+const links = Object.entries(config.links).filter(([key, value]) => value && ['github', 'email', 'instagram', 'linkedin'].includes(key));
+const linkWidth = Math.floor(1280 / Math.max(links.length, 1));
+for (const [name] of links) await save(`link-${name}`, linkWidth, 72, theme => {
+  const t = themes[theme]; const labels = { github: 'GitHub', email: 'Email', instagram: 'Instagram', linkedin: 'LinkedIn' };
+  const glyphs = { github: 'GH', email: '@', instagram: 'IG', linkedin: 'in' };
+  return `<rect x="8" y="8" width="${linkWidth - 16}" height="56" rx="10" fill="${t.bg}" stroke="${t.border}" stroke-width="2"/><text x="${linkWidth / 2}" y="42" text-anchor="middle" class="fg" font-size="15"><tspan font-weight="700">${glyphs[name]}</tspan><tspan dx="10">${labels[name]}</tspan></text>`;
+});
+
+await save('footer', 1280, 128, theme => {
+  const t = themes[theme];
+  const squares = Array.from({ length: 40 }, (_, i) => `<rect class="sq" style="--i:${i}" x="${36 + i * 20}" y="58" width="13" height="13" rx="2" fill="${t.shades[Math.min(4, Math.floor(i / 8))]}"/>`).join('');
+  return `<text x="36" y="40" class="fg" font-size="16">$ git push origin main</text>${squares}<text x="36" y="101" class="muted" font-size="13">Everything up-to-date</text>`;
+});
+
+const picture = (id, alt, width) => `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${id}-dark.svg"><img src="profile/cards/${id}-light.svg" alt="${esc(alt)}" width="${width}" style="display:block;width:100%;height:auto"></picture>`;
+const row = (left, right = '') => right
+  ? `<tr><td width="50%" valign="top">${left}</td><td width="50%" valign="top">${right}</td></tr>`
+  : `<tr><td colspan="2" width="100%" valign="top">${left}</td></tr>`;
+let readme = `<table width="100%" cellpadding="6" cellspacing="0" border="0">\n${row(picture('header', `${config.name}, ${config.role} ${config.location}`, 1280))}\n${row(picture('about', 'Development journey presented as a Git commit history', 1280))}\n${row(picture('stack', 'Technology stack arranged in two rows of eight tiles', 1280))}\n${row(picture('stats', 'GitHub activity statistics', 630), picture('languages', 'Programming language distribution by repository size', 630))}\n${row(picture('streak', 'Full year contribution calendar, current streak, longest streak, and total contributions', 1280))}\n${row(picture('projects-heading', 'Selected projects section heading', 1280))}\n`;
+for (let i = 0; i < config.projects.length; i += 2) {
+  const cells = [0, 1].map(offset => {
+    const project = config.projects[i + offset];
+    if (!project) return '';
+    return `<a href="${esc(project.url)}">${picture(`project-${i + offset + 1}`, `${project.name}: ${project.description}. Technologies: ${project.language}, ${project.tags.join(', ')}`, 630)}</a>`;
+  });
+  readme += `${row(cells[0], cells[1])}\n`;
+}
+const linkCellWidth = `${(100 / Math.max(links.length, 1)).toFixed(4)}%`;
+const linkCells = links.map(([name, url]) => `<td width="${linkCellWidth}" valign="top"><a href="${name === 'email' ? `mailto:${esc(url)}` : esc(url)}">${picture(`link-${name}`, `${name} link`, linkWidth)}</a></td>`).join('');
+readme += `<tr>${linkCells}</tr>\n${row(picture('footer', 'Animated terminal sequence: git push origin main, pixel square progress, Everything up-to-date', 1280))}\n</table>\n`;
+await fs.writeFile('README.md', readme);
+console.log(`Rendered ${await fs.readdir(cardsDir).then(files => files.length)} themed SVG cards and README.md.`);
