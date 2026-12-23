@@ -1,88 +1,24 @@
-<h1 align="center">Dhiraj Shrestha</h1>
+# dhiraj
 
-<p align="center"><b>Computer Engineering Student | Backend &amp; Systems Engineering</b></p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" alt="dhiraj — Computer Engineering student in Kathmandu" width="1280" style="max-width:100%;height:auto"></picture>
 
-<p align="center">
-Computer Engineering student at IOE, Pulchowk Campus, with an interest in backend development, systems programming, and distributed systems. I enjoy understanding how software works beneath the surface and applying that knowledge through practical projects.
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" alt="About dhiraj as a git log" width="1280" style="max-width:100%;height:auto"></picture>
 
-<p align="center">
-  <a href="#about">About</a> &nbsp;|&nbsp;
-  <a href="#technical-stack">Technical Stack</a> &nbsp;|&nbsp;
-  <a href="#selected-project">Selected Project</a> &nbsp;|&nbsp;
-  <a href="#current-learning">Current Learning</a> &nbsp;|&nbsp;
-  <a href="#contact">Contact</a>
-</p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" alt="Technology stack" width="1280" style="max-width:100%;height:auto"></picture>
 
----
+<div align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" alt="GitHub statistics" width="630" style="max-width:100%;height:auto"></picture> &nbsp; <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" alt="Programming language proportions" width="630" style="max-width:100%;height:auto"></picture>
+</div>
 
-## About
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" alt="Contribution calendar and streaks" width="1280" style="max-width:100%;height:auto"></picture>
 
-- Pursuing a B.E. in Computer Engineering at IOE, Pulchowk Campus.
-- Building **Taskflow**, a backend task-processing platform.
-- Interested in databases, operating systems, computer networks, and software architecture.
-- Focused on learning through implementation, testing, and debugging.
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-heading-dark.svg"><img src="profile/cards/projects-heading-light.svg" alt="Selected projects" width="1280" style="max-width:100%;height:auto"></picture>
 
-## Technical Stack
+<a href="https://github.com/DHIRAJ-6-8-7/Backend-and-Distributed-system"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg"><img src="profile/cards/project-1-light.svg" alt="Backend-and-Distributed-system: A hands-on backend engineering project evolving into an asynchronous task-processing platform using FastAPI, PostgreSQL, Redis and RabbitMQ." width="630" style="max-width:100%;height:auto"></picture></a>
+<a href="https://github.com/DHIRAJ-6-8-7/Learn-Rust-from-Scratch"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg"><img src="profile/cards/project-2-light.svg" alt="Learn-Rust-from-Scratch: Learning Rust from the ground up, exploring ownership, borrowing, lifetimes, traits and systems programming." width="630" style="max-width:100%;height:auto"></picture></a>
+<a href="https://github.com/DHIRAJ-6-8-7/LINUX-SYSTEM"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><img src="profile/cards/project-3-light.svg" alt="LINUX-SYSTEM: Exploring Linux and low-level system concepts through practical C programming and system-level experiments." width="630" style="max-width:100%;height:auto"></picture></a>
+<a href="https://github.com/DHIRAJ-6-8-7/College-routine"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg"><img src="profile/cards/project-4-light.svg" alt="College-routine: A software project focused on organizing college routines and improving everyday academic planning." width="630" style="max-width:100%;height:auto"></picture></a>
 
-| Category | Technologies |
-|---|---|
-| Languages | ![Python](https://img.shields.io/badge/Python-0b2545?style=flat-square&logo=python&logoColor=ffd65a) ![C](https://img.shields.io/badge/C-0b2545?style=flat-square&logo=c&logoColor=ffd65a) ![C++](https://img.shields.io/badge/C%2B%2B-0b2545?style=flat-square&logo=cplusplus&logoColor=ffd65a) |
-| Backend | ![FastAPI](https://img.shields.io/badge/FastAPI-0b2545?style=flat-square&logo=fastapi&logoColor=ffd65a) ![REST APIs](https://img.shields.io/badge/REST_APIs-0b2545?style=flat-square) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-0b2545?style=flat-square&logo=sqlalchemy&logoColor=ffd65a) |
-| Databases | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0b2545?style=flat-square&logo=postgresql&logoColor=ffd65a) ![Redis](https://img.shields.io/badge/Redis-0b2545?style=flat-square&logo=redis&logoColor=ffd65a) |
-| Systems | ![Linux](https://img.shields.io/badge/Linux-0b2545?style=flat-square&logo=linux&logoColor=ffd65a) ![Bash](https://img.shields.io/badge/Bash-0b2545?style=flat-square&logo=gnubash&logoColor=ffd65a) ![Operating Systems](https://img.shields.io/badge/Operating_Systems-0b2545?style=flat-square) ![Networking](https://img.shields.io/badge/Networking-0b2545?style=flat-square) |
-| Tools | ![Git](https://img.shields.io/badge/Git-0b2545?style=flat-square&logo=git&logoColor=ffd65a) ![GitHub](https://img.shields.io/badge/GitHub-0b2545?style=flat-square&logo=github&logoColor=ffd65a) ![VS Code](https://img.shields.io/badge/VS_Code-0b2545?style=flat-square) |
+<a href="https://github.com/DHIRAJ-6-8-7"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-github-dark.svg"><img src="profile/cards/link-github-light.svg" alt="github link" width="300" style="max-width:100%;height:auto"></picture></a> <a href="mailto:shresthadhiraj924@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg"><img src="profile/cards/link-email-light.svg" alt="email link" width="300" style="max-width:100%;height:auto"></picture></a> 
 
-**Currently exploring:** RabbitMQ, Docker, asynchronous processing, and distributed systems.
-
-## Selected Project
-
-### [Taskflow](https://github.com/DHIRAJ-6-8-7/Backend-and-Distributed-system)
-
-A backend engineering project focused on building a task-processing platform and exploring the foundations of distributed systems.
-
-```mermaid
-flowchart LR
-    C([Client]) --> A[FastAPI]
-    A -- "check cache" --> R[(Redis)]
-    A -- "on cache miss or Redis outage" --> D[(PostgreSQL)]
-    A -. planned .-> Q[[Message queue]]
-    Q -.-> W[Background workers]
-
-    classDef planned stroke-dasharray: 5 5
-    class Q,W planned
-```
-
-<sub>Architecture overview. Dashed elements are planned.</sub>
-
-**Implemented**
-
-- [x] REST API development with FastAPI
-- [x] PostgreSQL integration
-- [x] SQLAlchemy ORM and Alembic migrations
-- [x] Automated API testing with pytest
-- [x] Redis caching and cache invalidation
-- [x] Graceful handling of Redis unavailability
-
-**Planned**
-
-- [ ] Asynchronous task processing
-- [ ] Message queues and background workers
-- [ ] Containerization and load balancing
-- [ ] Monitoring and observability
-
-## Current Learning
-
-- Backend architecture and API design
-- Database transactions, indexing, and performance
-- Linux internals and systems programming
-- Message-driven architectures
-- Reliability and distributed-system design
-
-## Contact
-
-- GitHub: [DHIRAJ-6-8-7](https://github.com/DHIRAJ-6-8-7)
-
----
-
-<p align="center"><em>Learning by building and understanding systems from the ground up.</em></p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" alt="git push status footer" width="1280" style="max-width:100%;height:auto"></picture>

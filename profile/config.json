@@ -1,0 +1,21 @@
+{
+  "username": "DHIRAJ-6-8-7",
+  "name": "dhiraj",
+  "role": "Computer Engineering student building backend systems, exploring systems programming and distributed systems.",
+  "location": "Kathmandu, Nepal",
+  "photo": "profile/avatar.jpg",
+  "about": [
+    "building Taskflow — a backend task-processing platform using FastAPI, PostgreSQL, Redis and RabbitMQ",
+    "learning Linux internals, Rust, operating systems and distributed systems",
+    "built practical backend systems and worked on personal projects including a portfolio and a local-first routine planner",
+    "2024 — began my Computer Engineering journey and started building software through practical projects"
+  ],
+  "stack": ["Python", "C++", "Rust", "FastAPI", "PostgreSQL", "Redis", "RabbitMQ", "SQLAlchemy", "Alembic", "pytest", "Linux", "Bash", "Git", "GitHub", "HTML", "CSS"],
+  "projects": [
+    {"name":"Backend-and-Distributed-system","url":"https://github.com/DHIRAJ-6-8-7/Backend-and-Distributed-system","description":"A hands-on backend engineering project evolving into an asynchronous task-processing platform using FastAPI, PostgreSQL, Redis and RabbitMQ.","language":"Python","tags":["Backend","Distributed Systems","REST API"]},
+    {"name":"Learn-Rust-from-Scratch","url":"https://github.com/DHIRAJ-6-8-7/Learn-Rust-from-Scratch","description":"Learning Rust from the ground up, exploring ownership, borrowing, lifetimes, traits and systems programming.","language":"Rust","tags":["Rust","Systems Programming","Learning"]},
+    {"name":"LINUX-SYSTEM","url":"https://github.com/DHIRAJ-6-8-7/LINUX-SYSTEM","description":"Exploring Linux and low-level system concepts through practical C programming and system-level experiments.","language":"C","tags":["Linux","C Programming","Systems"]},
+    {"name":"College-routine","url":"https://github.com/DHIRAJ-6-8-7/College-routine","description":"A software project focused on organizing college routines and improving everyday academic planning.","language":"TypeScript","tags":["TypeScript","Web Development","Productivity"]}
+  ],
+  "links": {"instagram":"", "github":"https://github.com/DHIRAJ-6-8-7", "linkedin":"", "email":"shresthadhiraj924@gmail.com"}
+}
