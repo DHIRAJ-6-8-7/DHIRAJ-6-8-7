@@ -43,23 +43,34 @@ function wrapped(text, x, y, maxChars, lineHeight, klass = 'fg', size = 16) {
 // Pixel portrait uses the EXIF-corrected photo and a tight upper-body crop.
 let portrait = '';
 try {
-  const pixels = await sharp(path.resolve(config.photo)).rotate().extract({ left: 2900, top: 1400, width: 3200, height: 3200 }).resize(24, 24, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-  for (let i = 0; i < 24 * 24; i++) {
+  const gridSize = 40;
+  const pixels = await sharp(path.resolve(config.photo)).rotate().extract({ left: 2900, top: 1400, width: 3200, height: 3200 }).resize(gridSize, gridSize, { fit: 'fill' }).removeAlpha().raw().toBuffer();
+  for (let i = 0; i < gridSize * gridSize; i++) {
     const lum = (pixels[i * 3] * .299 + pixels[i * 3 + 1] * .587 + pixels[i * 3 + 2] * .114) / 255;
     const shade = themes.light.shades[Math.min(4, Math.floor((1 - lum) * 5))];
-    portrait += `<rect x="${54 + (i % 24) * 11}" y="${70 + Math.floor(i / 24) * 11}" width="10" height="10" rx="1" fill="${shade}"/>`;
+    const cell = 11;
+    portrait += `<rect x="${48 + (i % gridSize) * cell}" y="${80 + Math.floor(i / gridSize) * cell}" width="9" height="9" rx="1" fill="${shade}"/>`;
   }
 } catch { /* Portrait stays empty if the optional photo is unavailable. */ }
 
-await save('header', 1280, 360, theme => {
+await save('header', 1280, 620, theme => {
   const t = themes[theme];
-  return `<text x="40" y="42" class="label">PROFILE / 01</text><rect x="48" y="62" width="276" height="276" rx="12" fill="${t.border}"/>${portrait}<text x="370" y="156" class="fg" font-size="72" font-weight="700" letter-spacing="-3">${esc(config.name)}</text>${wrapped(config.role, 376, 204, 74, 25, 'muted', 18)}<text x="376" y="286" class="muted" font-size="16">${esc(config.location)}</text>`;
+  const tagline = String(config.role).split(/\s+/);
+  const lines = []; let line = '';
+  for (const word of tagline) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > 56 && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  const taglineSvg = `<text x="570" y="220" class="muted" font-size="18">${lines.map((value, i) => `<tspan x="570" dy="${i === 0 ? 0 : 27}">${esc(value)}</tspan>`).join('')}</text>`;
+  const detailsY = 220 + (lines.length - 1) * 27;
+  return `<text x="40" y="42" class="label">PROFILE / 01</text><rect x="40" y="72" width="456" height="456" rx="12" fill="${t.border}"/>${portrait}<text x="570" y="158" class="fg" font-size="72" font-weight="700" letter-spacing="-3">${esc(config.name)}</text>${taglineSvg}<text x="570" y="${detailsY + 76}" class="muted" font-size="16">${esc(config.location)}</text><text x="570" y="${detailsY + 122}" class="muted" font-size="15">backend systems · rust · distributed systems</text>`;
 });
 
-await save('about', 1280, 350, theme => {
+await save('about', 1280, 390, theme => {
   const t = themes[theme];
   const entries = config.about.map((message, i) => {
-    const y = 86 + i * 62;
+    const y = 104 + i * 66;
     return `<line x1="52" y1="${y - 4}" x2="52" y2="${y + 62}" stroke="${t.border}" stroke-width="3"/><rect x="46" y="${y - 10}" width="12" height="12" fill="${t.shades[3]}"/><text x="78" y="${y}" class="muted" font-size="13">${String(i + 1).padStart(2, '0')}/04</text>${wrapped(message, 162, y, 114, 19, 'fg', 15)}${i === 0 ? `<text x="1120" y="${y}" class="muted" font-size="12">HEAD</text>` : ''}`;
   }).join('');
   return `<text x="34" y="42" class="label">ABOUT / GIT LOG</text><text x="34" y="70" class="fg" font-size="17">$ git log --graph --oneline</text>${entries}`;
